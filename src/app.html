@@ -382,7 +382,7 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pr .pn{flex:1;min-width:0;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
   .pr .pp{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink);flex:none;font-variant-numeric:tabular-nums}
-  .cardimg{width:100%;border-radius:11px;display:block;background:var(--surface-2);
+  .cardimg{width:100%;aspect-ratio:auto 63/88;border-radius:11px;display:block;background:var(--surface-2);
     transition:transform .25s ease;backface-visibility:hidden}
   .cardimg.rot{transform:rotate(180deg)}
   .imgwrap{position:relative;margin-bottom:14px}
@@ -526,6 +526,7 @@
   }
   .badge .l{display:none}
   @media (max-width:560px){
+    .dci{gap:6px}
     .dci .cn2{min-width:5.5em}
     .dci .badge.prints{display:none}
     .dci .badge .w{display:none} .dci .badge .l{display:inline}
@@ -853,6 +854,9 @@
       <h3 class="dch" style="margin-top:18px">Finding your way round</h3>
       <p class="dcnote">The <b>?</b> button in the toolbar opens a short guided tour of
         every panel, the keyboard shortcuts, and this page.</p>
+      <p class="dcnote">Added it to an iPhone or iPad home screen? Open it once from the icon while online
+        and it works offline from then on. It won't see a collection you loaded in Safari, though.
+        Load it again there.</p>
 
       <h3 class="dch" style="margin-top:18px">Keyboard</h3>
       <p class="dcnote">On a desktop, <kbd>/</kbd> jumps to the search box and <kbd>&darr;</kbd>
@@ -1830,8 +1834,11 @@ function sortView(a){
   var keyOf={eur:bestEur, eurlow:bestEur,
              year:function(ps){return maxYear(ps)||0;}, yearold:function(ps){return minYear(ps)||9999;}}[s];
   if(keyOf) for(var i=0;i<a.length;i++) a[i][2]=keyOf(a[i][1]);
+  var q=(F.q||'').trim().toLowerCase();
+  function rankOf(c){var n=(c.n||'').toLowerCase(); return n===q?0:n.indexOf(q)===0?1:2;}
   a.sort(function(x,y){
     var cx=CARDS[x[0]], cy=CARDS[y[0]];
+    if(q){var d=rankOf(cx)-rankOf(cy); if(d) return d;}
     switch(s){
       case 'cmc':   return (cx.cmc||0)-(cy.cmc||0) || (cx.n||'').localeCompare(cy.n||'');
       case 'eur':   return priceCmp(x[2],y[2],-1);
@@ -2072,7 +2079,7 @@ function openDetail(e){
   var p0=PRINTS[ps[0]];
   var h='';
   h+='<div class="imgwrap" id="imgwrap">'+
-     '<img class="cardimg" id="cimg" src="'+esc(faceUrl(p0,'front'))+'" alt="" loading="lazy" crossorigin="anonymous">'+
+     '<img class="cardimg" id="cimg" src="'+esc(faceUrl(p0,'front'))+'" alt="" crossorigin="anonymous">'+
      flipControl(c,p0)+'</div>';
   h+='<div class="imgnote" id="imgfallback" style="display:none">The card image did not load. '+
      'You may be offline, or the page may not be allowed to reach image hosts. Open it on Scryfall below.</div>';
@@ -2775,7 +2782,7 @@ function renderCheck(title, res){
   var h='';
   h+='<h3 class="dch" style="margin-top:18px">'+esc(title)+'</h3>';
   h+='<div class="dcstat">'+
-     '<div class="stat"><b>'+res.cards+'</b><span>cards</span></div>'+
+     '<div class="stat"><b>'+res.cards+'</b><span>'+(res.cards!==res.lines?'copies':'cards')+'</span></div>'+
      '<div class="stat good"><b>'+res.hits.length+'</b><span>on the list</span></div>'+
      '<div class="stat bad"><b>'+res.misses.length+'</b><span>'+(res.misses.length?missTile(res,'not on it'):'not on it')+'</span></div>'+
      '<div class="stat warn"><b>'+res.owned+'</b><span>already owned</span></div>'+
@@ -4399,13 +4406,19 @@ document.getElementById('bkpasterun').addEventListener('click',function(){
 
 /* ---------- collection refresh (in-browser re-join) ---------- */
 function parseCSV(text){
-  var rows=[],row=[],cur='',q=false,i=0;
+  var rows=[],row=[],cur='',q=false,i=0,sep=',',cnt={',':0,';':0,'\t':0};
   text=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
-  for(;i<text.length;i++){
+  for(;i<text.length&&(q||text[i]!=='\n');i++){
+    if(text[i]==='"') q=!q;
+    else if(!q&&text[i] in cnt) cnt[text[i]]++;
+  }
+  [';','\t'].forEach(function(d){ if(cnt[d]>cnt[sep]) sep=d; });
+  q=false;
+  for(i=0;i<text.length;i++){
     var ch=text[i];
     if(q){ if(ch==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=ch; }
     else if(ch==='"') q=true;
-    else if(ch===','){ row.push(cur); cur=''; }
+    else if(ch===sep){ row.push(cur); cur=''; }
     else if(ch==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
     else cur+=ch;
   }
@@ -4431,7 +4444,7 @@ var COLSPEC=[
                       'collectornumber','card number','number','cn','collector_number']],
   ['l','Grouping',   ['location','binder','binder name','folder','deck','tags','tag',
                       'category','list','storage']],
-  ['p','Proxy flag', ['isproxy','proxy','is proxy','altered']]
+  ['p','Proxy flag', ['isproxy','proxy','is proxy']]
 ];
 function normHead(h){ return String(h||'').trim().toLowerCase().replace(/[_\s]+/g,' '); }
 function detectMapping(head){

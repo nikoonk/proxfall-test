@@ -1,20 +1,18 @@
-/* Proxfall service worker -- v2.0.0-rc.1
+/* Proxfall service worker -- v2.0.0-rc.2
  *
  * The app is one large HTML file, so "offline" mostly means: keep that file.
- * Three caches with different rules, because they age differently.
+ * Two caches with different rules, because they age differently.
  *
- *   shell    the app itself. Versioned by release, so a new deploy gets a new
- *            cache and the old one is deleted on activate. A navigation goes to
- *            the network first and the cached index.html is only the offline
- *            fallback; other same-origin files are cache-first.
+ *   shell    the app itself and its fonts. Versioned by release, so a new deploy
+ *            gets a new cache and the old one is deleted on activate. A navigation
+ *            goes to the network first and the cached index.html is only the
+ *            offline fallback; other same-origin files are cache-first.
  *   images   Scryfall card art. Cache-first and capped, since it is immutable
  *            per printing and there are tens of thousands of them.
- *   fonts    Google Fonts. Stale-while-revalidate: shows instantly, updates quietly.
  */
-var VERSION = '2.0.0-rc.1';
+var VERSION = '2.0.0-rc.2';
 var SHELL = 'proxfall-shell-v' + VERSION;
 var IMAGES = 'proxfall-img-v1';
-var FONTS = 'proxfall-font-v1';
 var IMAGE_CAP = 400;
 
 var PRECACHE = [
@@ -22,13 +20,19 @@ var PRECACHE = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/favicon-64.png'
+  './icons/favicon-64.png',
+  './fonts/fraunces-latin.woff2',
+  './fonts/fraunces-latin-ext.woff2',
+  './fonts/work-sans-latin.woff2',
+  './fonts/work-sans-latin-ext.woff2',
+  './fonts/jetbrains-mono-latin.woff2',
+  './fonts/jetbrains-mono-latin-ext.woff2'
 ];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(SHELL).then(function (c) {
-      // A missing icon must not fail the install, but a missing index.html
+      // A missing icon or font must not fail the install, but a missing index.html
       // must: the install then fails, this worker never activates, and the
       // old shell stays in place instead of being deleted.
       return Promise.all(PRECACHE.map(function (u) {
@@ -48,7 +52,7 @@ self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (k) {
-        var keep = (k === SHELL || k === IMAGES || k === FONTS);
+        var keep = (k === SHELL || k === IMAGES);
         var ours = (k.indexOf('ri-') === 0 || k.indexOf('proxfall-') === 0);
         return (ours && !keep) ? caches.delete(k) : null;
       }));
@@ -106,21 +110,6 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(cacheFirst(req, IMAGES, IMAGE_CAP));
     return;
   }
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    e.respondWith(
-      caches.open(FONTS).then(function (c) {
-        return c.match(req).then(function (hit) {
-          var net = fetch(req).then(function (res) {
-            if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
-            return res;
-          }).catch(function () { return hit || Response.error(); });
-          return hit || net;
-        });
-      })
-    );
-    return;
-  }
-
   if (url.origin === self.location.origin) {
     e.respondWith(cacheFirst(req, SHELL));
   }

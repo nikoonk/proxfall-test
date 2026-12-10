@@ -8,6 +8,8 @@ Everything runs in your browser. Nothing you load leaves your device.
 
 Works offline once loaded. On a phone or desktop, your browser will offer to install it as an app.
 
+On an iPhone or iPad the home-screen app keeps its own storage. Open it once from the icon while you're online, then load your collection in there too. After that it works offline.
+
 ---
 
 ## What the data actually is
