@@ -265,7 +265,8 @@
   .c2{display:block;width:120px;flex:none;font-size:11.5px;color:var(--ink-dim);white-space:nowrap;
       overflow:hidden;text-overflow:ellipsis}
   @media (max-width:900px){.c2{display:none}.c4{width:72px}}
-  .c3{width:200px;flex:none;text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:6px}
+  .c3{width:200px;flex:none;text-align:right;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;
+      gap:2px 6px}
   .c4{width:108px;flex:none;text-align:right;font-family:'JetBrains Mono',monospace;font-size:11.5px;
       color:var(--ink-dim);font-variant-numeric:tabular-nums}
   .badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 7px;
@@ -436,7 +437,7 @@
   .dci .cn2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
   .dci .bd{flex:none;display:flex;gap:5px;align-items:center}
   .dci .pp2{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-dim);flex:none;
-    width:58px;text-align:right;font-variant-numeric:tabular-nums}
+    min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
   .dci.hit{cursor:pointer}
   .badge.miss{background:var(--stamp-soft);color:var(--stamp);border-color:transparent}
   .badge.exact{background:var(--accent-soft);color:var(--accent);border-color:transparent}
@@ -507,10 +508,10 @@
     display:flex;align-items:center;gap:3px}
   .bi .bq button{width:18px;height:18px;border-radius:3px;border:1px solid var(--line);
     background:var(--paper);color:var(--ink-faint);font-size:11px;line-height:1;padding:0}
-  .bi .bq i{width:16px;text-align:center;font-style:normal}
+  .bi .bq i{min-width:16px;text-align:center;font-style:normal}
   .bi .bn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bi .bs{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-faint);flex:none}
-  .bi .bp{font-family:'JetBrains Mono',monospace;font-size:11px;flex:none;width:52px;text-align:right;
+  .bi .bp{font-family:'JetBrains Mono',monospace;font-size:11px;flex:none;min-width:52px;text-align:right;
     font-variant-numeric:tabular-nums;color:var(--ink-dim)}
   .bi.cheap .bp{color:var(--stamp);font-weight:600}
   .bi.risky .bs{color:var(--stamp);font-weight:600}
@@ -522,14 +523,20 @@
   @media (max-width:760px){
     .modal{padding:0}
     .sheet{max-width:100%;max-height:100%;height:100%;border-radius:0;border:none}
-    .dci .pp2{width:48px}
+    .dci .pp2{min-width:48px}
+    .dci .badge.prints{display:none}
   }
   .badge .l{display:none}
   @media (max-width:560px){
     .dci{gap:6px}
     .dci .cn2{min-width:5.5em}
-    .dci .badge.prints{display:none}
     .dci .badge .w{display:none} .dci .badge .l{display:inline}
+  }
+  /* a miss row has no price, and its longest label needs the slot and a second line */
+  @media (max-width:380px){
+    .dci:not(.hit) .pp2{display:none}
+    .dci:not(.hit) .bd{flex:0 1 auto;min-width:0}
+    .dci .badge.miss{white-space:normal;text-align:right}
   }
 
   /* ---------- short viewports (B) ----------
@@ -696,7 +703,7 @@
         <div class="fgc"><div class="cbs" id="legcbs"></div></div>
       </details>
 
-      <details class="fg"><summary>Print &amp; treatment <span class="n" id="n-tr"></span></summary>
+      <details class="fg"><summary>Printing &amp; treatment <span class="n" id="n-tr"></span></summary>
         <div class="fgc"><div class="cbs" id="trcbs"></div></div>
       </details>
 
@@ -772,7 +779,7 @@
         matches. The coloured mark on each card is the quality of the printing that would be ordered
         (the one you named, else the cheapest); &uarr; shows a better quality, and what it would add,
         when one is offered. A card that is not here may still be printable at another quality, so a miss means
-        &ldquo;not on this list&rdquo;, never &ldquo;not available&rdquo;
+        &ldquo;not listed&rdquo;, never &ldquo;not available&rdquo;
         (<a href="https://liberproxies.com/qualitycheck" target="_blank" rel="noopener">check the
         live tiers</a>).</p>
       <div class="dcrow">
@@ -819,8 +826,8 @@
         Quality filter matches a card with <em>any</em> printing at that tier, and the printings panel
         groups every printing by tier, cheapest first. Every tier carries the date it was read, going
         amber after 14 days and red after 28, because the list is a snapshot.</p>
-      <p class="dcnote">So a card that is missing here is <b>not</b> a card you cannot have printed.
-        It means that card was not on this list on that date, or only at Upscaled. A miss whose set the list does
+      <p class="dcnote">A card you cannot find here may still be printable.
+        It means no printing of it was listed on that date, or only at Upscaled. A miss whose set the list does
         carry reads &ldquo;Upscaled now, Retina once ordered&rdquo;: the set is listed, so an order may be
         filled at a better quality. Planes and oversized cards in a listed set read the same. For a current, authoritative
         answer, use
@@ -1401,6 +1408,7 @@ if(_dt) _dt.addEventListener('click',function(){
    qualities file (from 29 Sept 2026) carries its own 'Last updated'
    stamp; the old March list did not. Every date the app shows comes from
    here, so a data refresh can never leave a stale date in the copy. */
+function group(x){ return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function listName(m){ return m.list_format==='qualities' ? 'quality list' : 'remaster list'; }
 function tierStamp(u){
   var d=new Date(u.replace(' UTC','Z').replace(' ','T'));
@@ -1422,24 +1430,24 @@ function paintEdition(m){
   var whose = DEMO ? 'the sample collection' : 'your collection';
   document.getElementById('pricesnap').textContent=m.scryfall_bulk_updated||'';
   document.getElementById('brandsub').innerHTML=
-    esc(m.deduped_prints.toLocaleString())+' printings &middot; '+listName(m)+', '+esc(listDate(m))+'<br>'+
+    esc(group(m.deduped_prints))+' printings &middot; '+listName(m)+', '+esc(listDate(m))+'<br>'+
     'Scryfall '+esc(m.scryfall_bulk_updated)+
     (m.ledger_date?(' &middot; collection '+esc(m.ledger_date)):'')+
     (DEMO?' &middot; sample collection':'')+
     ' &middot; <span class="ver">v'+esc(APP_VERSION)+'</span>';
   document.getElementById('railfoot').innerHTML=
     '<span class="ver">Proxfall v'+esc(APP_VERSION)+'</span><br>'+
-    'The '+listName(m)+', '+esc(m.rows.toLocaleString())+' rows as read '+esc(listDate(m))+', '+
+    'The '+listName(m)+', '+esc(group(m.rows))+' rows as read '+esc(listDate(m))+', '+
     'joined to Scryfall'+(m.list_format==='qualities'
       ? ' (every quality they offer except Upscaled).'
       : ' (one list, not their whole catalogue).')+
-    (own!==null?('<br>'+esc(own.toLocaleString())+' of these cards are in '+whose+'.'):'');
+    (own!==null?('<br>'+esc(group(own))+' of these cards are in '+whose+'.'):'');
   document.getElementById('ledgernote').textContent = own===null
     ? 'No collection loaded yet. Use Collection \u21bb to add one.'
     : DEMO
       ? ('Sample collection: '+(m.deck_locations||0)+' Commander precons, '+
-         own.toLocaleString()+' cards matched. Not yours: load your own with Collection \u21bb.')
-      : ('From your collection file, '+m.ledger_date+'. '+own.toLocaleString()+' cards matched.');
+         group(own)+' cards matched. Not yours: load your own with Collection \u21bb.')
+      : ('From your collection file, '+m.ledger_date+'. '+group(own)+' cards matched.');
   paintDemoBox();
   document.getElementById('refcopy').innerHTML = PRIV.refcopy ||
     ('Drop in a CSV export of your collection. Anything with a <b>Name</b> column works, '+
@@ -1490,7 +1498,7 @@ function upgradeFor(ps,pick){
 }
 function upHtml(u){
   if(!u) return '';
-  var d=u.d!=null&&u.d.toFixed(2)!=='0.00'?' +\u20ac'+u.d.toFixed(2):'';
+  var d=u.d!=null&&u.d.toFixed(2)!=='0.00'?' +\u20ac'+group(u.d.toFixed(2)):'';
   return '<span class="uph" title="A better quality is offered for this card'+(d?(' ('+d.trim()+')'):'')+'">\u2191 <span class="w">'+esc(TQ[u.t].s)+
     '</span><span class="l">'+u.t+'</span>'+(d?'<span class="d">'+d+'</span>':'')+'</span>';
 }
@@ -1919,7 +1927,7 @@ function drawQc(){
   F.ql=held;
   [].forEach.call(document.querySelectorAll('#qlcbs .cb'),function(b){
     var t=b.getAttribute('data-ql');
-    b.querySelector('.qc').textContent=qc[t].toLocaleString('en-GB');
+    b.querySelector('.qc').textContent=group(qc[t]);
     b.classList.toggle('zero',!qc[t]);
   });
 }
@@ -1982,9 +1990,9 @@ function rowHtml(i){
   var pq = hasTier() ? tierOfPrint(pp) : null;
   var up = (hasTier() && mode==='card') ? upgradeFor(ps,pp) : null;
   var third = (pq?tmark(pq):'')+(mode==='card'
-      ? '<span class="badge prints">'+ps.length+' print'+(ps.length>1?'s':'')+'</span>'
+      ? '<span class="badge prints">'+ps.length+' printing'+(ps.length>1?'s':'')+'</span>'
       : '<span class="badge">'+esc(p.s.toUpperCase())+' '+esc(p.cn)+'</span>');
-  var own = c.ow ? '<span class="badge own">owned ×'+c.ow.q+'</span>' : '';
+  var own = c.ow ? '<span class="badge own">owned ×'+group(c.ow.q)+'</span>' : '';
   /* Full listbox semantics do not fit a virtualised list of absolutely
      positioned rows -- the options would have to be real children and only the
      few in view exist. Marking the cursor is the part that is both honest and
@@ -1996,7 +2004,7 @@ function rowHtml(i){
       '<span class="sub"><span class="subt">'+(pq?tmark(pq,'ph'):'')+esc(mode==='card'?dispName(c.t||''):(SETS[p.sn]||''))+al+'</span>'+cost(c.mc)+'</span></span>'+
     '<span class="c2">'+esc(mode==='card'?(ARTISTS[p.a]||'') : (c.t||''))+'</span>'+
     '<span class="c3">'+third+' '+own+'</span>'+
-    '<span class="c4"><span class="pv">'+(price!=null?('€'+price.toFixed(2)):'—')+'</span>'+upHtml(up)+'</span>'+
+    '<span class="c4"><span class="pv">'+(price!=null?('€'+group(price.toFixed(2))):'—')+'</span>'+upHtml(up)+'</span>'+
     '<span class="c5">'+
       '<button class="mini star'+(WISH[e[0]]?' on':'')+'" data-wish="'+e[0]+'" '+
         'title="Wishlist">☆</button>'+
@@ -2100,8 +2108,8 @@ function openDetail(e){
   if(c.o){ h+='<div class="dsec"><h3>Rules text</h3><div class="oracle">'+inlineSyms(c.o)+'</div></div>'; }
 
   if(c.ow){
-    var locs=c.ow.l.map(function(x){return esc(LOCS[x[0]])+' ×'+x[1];}).join('<br>');
-    h+='<div class="dsec"><div class="ownbox"><b>In your collection · '+c.ow.q+' total</b>'+locs+'</div></div>';
+    var locs=c.ow.l.map(function(x){return esc(LOCS[x[0]])+' ×'+group(x[1]);}).join('<br>');
+    h+='<div class="dsec"><div class="ownbox"><b>In your collection · '+group(c.ow.q)+' total</b>'+locs+'</div></div>';
   }
 
   h+='<div class="dsec"><h3>Details</h3>';
@@ -2128,7 +2136,7 @@ function openDetail(e){
        '<span class="ps">'+esc(p.s.toUpperCase())+' '+esc(p.cn)+'</span>'+
        '<span class="pn">'+esc(SETS[p.sn]||'')+(p.rel?(' · '+esc(p.rel)):'')+
           (extra.length?(' · '+esc(extra.join(', '))):'')+'</span>'+
-       '<span class="pp">'+(p.eur?('€'+esc(p.eur)):'—')+'</span></a>'+
+       '<span class="pp">'+(p.eur?('€'+group(esc(p.eur))):'—')+'</span></a>'+
        '<button class="mini'+(inCart(pi)?' on':'')+'" data-dadd="'+pi+'" '+
          'title="Add this printing to the basket">+</button></div>';
   }
@@ -2361,7 +2369,7 @@ var TOUR=[
       'then shows what you own and where it sits. Nothing leaves your browser.'; }},
  {sel:'#deckbtn', intro:1, t:'Check a whole decklist',
   b:'Paste a list from Moxfield or Archidekt, or pick one of your decks. Every card '+
-    'comes back marked as on the list or not.'},
+    'comes back marked as listed or not.'},
  {sel:'#dcsweep', open:'#dcmodal', openBtn:'#deckbtn', t:'Or check all of them at once',
   b:'One table, every deck, ranked by how much of it the list covers. Click a deck '+
     'name for the card-by-card breakdown.',
@@ -2601,14 +2609,14 @@ function listedSets(){
 /* #53: a miss in a set the file lists may be Retina once ordered (planes and oversized
    cards read the same, a known false positive). No set, no claim. */
 function missLabel(m){
-  if(!m.set) return 'not on this list';
+  if(!m.set) return 'name not listed';
   return listedSets()[m.set] ? 'Upscaled now, Retina once ordered' : 'Upscaled';
 }
 function missWord(res){
   var ls=res.misses.map(missLabel);
-  return ls.indexOf('not on this list')>=0 ? 'not on this list' : ls.indexOf('Upscaled')>=0 ? 'Upscaled' : ls[0];
+  return ls.indexOf('name not listed')>=0 ? 'name not listed' : ls.indexOf('Upscaled')>=0 ? 'Upscaled' : ls[0];
 }
-function missTile(res,plain){ return missWord(res)==='not on this list' ? plain : 'Upscaled'; }
+function missTile(res,plain){ return missWord(res)==='name not listed' ? plain : 'Upscaled'; }
 function printIndex(){
   if(PRINTIDX) return PRINTIDX;
   var m=Object.create(null);
@@ -2753,7 +2761,7 @@ function committedElsewhere(ci, ctxLoc){
 function dcBadges(r, ctxLoc){
   var c=CARDS[r.ci], b='';
   b+=tmark(r.q)+upHtml(r.up);
-  b+='<span class="badge prints">'+r.ps.length+' print'+(r.ps.length>1?'s':'')+'</span>';
+  b+='<span class="badge prints">'+r.ps.length+' printing'+(r.ps.length>1?'s':'')+'</span>';
   /* On a phone each badge shows its short form (.l) and keeps the words in its
      title; the name needs the room more than the chips do. */
   if(r.exact) b+='<span class="badge exact" title="The exact printing the list names">'+
@@ -2763,11 +2771,11 @@ function dcBadges(r, ctxLoc){
     var where='';
     if(el.length===1) where=' \u00b7 '+esc(shortLoc(el[0]));
     else if(el.length>1) where=' \u00b7 '+esc(shortLoc(el[0]))+' +'+(el.length-1);
-    var tip='Owned \u00d7'+c.ow.q+(r.short?', '+r.short+' more needed for this list':'')+
+    var tip='Owned \u00d7'+group(c.ow.q)+(r.short?', '+group(r.short)+' more needed for this list':'')+
             (el.length?', also in: '+el.join(', '):'');
-    if(r.short) where=', short by '+r.short;
-    b+='<span class="badge own" title="'+esc(tip)+'"><span class="w">owned \u00d7'+c.ow.q+where+'</span>'+
-       '<span class="l">\u00d7'+c.ow.q+(r.short?' -'+r.short:'')+(el.length?' \u21c4':'')+'</span></span>';
+    if(r.short) where=', short by '+group(r.short);
+    b+='<span class="badge own" title="'+esc(tip)+'"><span class="w">owned \u00d7'+group(c.ow.q)+where+'</span>'+
+       '<span class="l">\u00d7'+group(c.ow.q)+(r.short?' -'+group(r.short):'')+(el.length?' \u21c4':'')+'</span></span>';
   }
   return b;
 }
@@ -2782,10 +2790,10 @@ function renderCheck(title, res){
   var h='';
   h+='<h3 class="dch" style="margin-top:18px">'+esc(title)+'</h3>';
   h+='<div class="dcstat">'+
-     '<div class="stat"><b>'+res.cards+'</b><span>'+(res.cards!==res.lines?'copies':'cards')+'</span></div>'+
-     '<div class="stat good"><b>'+res.hits.length+'</b><span>on the list</span></div>'+
-     '<div class="stat bad"><b>'+res.misses.length+'</b><span>'+(res.misses.length?missTile(res,'not on it'):'not on it')+'</span></div>'+
-     '<div class="stat warn"><b>'+res.owned+'</b><span>already owned</span></div>'+
+     '<div class="stat"><b>'+group(res.cards)+'</b><span>'+(res.cards!==res.lines?'copies':'cards')+'</span></div>'+
+     '<div class="stat good"><b>'+group(res.hits.length)+'</b><span>on the list</span></div>'+
+     '<div class="stat bad"><b>'+group(res.misses.length)+'</b><span>'+(res.misses.length?missTile(res,'not listed'):'not listed')+'</span></div>'+
+     '<div class="stat warn"><b>'+group(res.owned)+'</b><span>already owned</span></div>'+
      '</div>';
   /* With tiers the segmented bar below IS the meter (found + not found, split
      by quality), so the plain one would be the same fact drawn twice. */
@@ -2799,20 +2807,20 @@ function renderCheck(title, res){
     if(res.misses.length) h+='<i class="s-X" style="width:'+(res.misses.length/tot*100)+'%"></i>';
     h+='</div><div class="dcstat" id="dctiers">';
     TORD.forEach(function(t){
-      h+='<div class="stat tq" data-t="'+t+'"><b>'+tc[t]+'</b><span>'+tmark(t,'full')+'</span></div>';
+      h+='<div class="stat tq" data-t="'+t+'"><b>'+group(tc[t])+'</b><span>'+tmark(t,'full')+'</span></div>';
     });
-    if(tc.U) h+='<div class="stat tq" data-t="U"><b>'+tc.U+'</b><span>no tier</span></div>';
-    h+='<div class="stat bad"><b>'+res.misses.length+'</b><span>'+(res.misses.length?missTile(res,'not on the list'):'not on the list')+'</span></div></div>';
+    if(tc.U) h+='<div class="stat tq" data-t="U"><b>'+group(tc.U)+'</b><span>no tier</span></div>';
+    h+='<div class="stat bad"><b>'+group(res.misses.length)+'</b><span>'+(res.misses.length?missTile(res,'not listed'):'not listed')+'</span></div></div>';
     h+=freshLine();
   }
-  h+='<p class="dcnote">'+res.hits.length+' of '+res.lines+' distinct cards are on the '+listName(DATA.meta)+' ('+pct+'%).'+
-     (res.cards!==res.lines?(' ('+res.cards+' physical cards, counting duplicates.)'):'')+'</p>';
+  h+='<p class="dcnote">'+group(res.hits.length)+' of '+group(res.lines)+' distinct cards are on the '+listName(DATA.meta)+' ('+pct+'%).'+
+     (res.cards!==res.lines?(' ('+group(res.cards)+' physical cards, counting duplicates.)'):'')+'</p>';
 
   if(res.misses.length){
-    h+='<h3 class="dch">'+(missWord(res)==='not on this list'?'Not on this list':missWord(res))+': '+res.misses.length+'</h3><div class="dcl">';
+    h+='<h3 class="dch">'+(missWord(res)==='name not listed'?'Name not listed':missWord(res))+': '+group(res.misses.length)+'</h3><div class="dcl">';
     for(var i=0;i<res.misses.length;i++){
       var m=res.misses[i];
-      h+='<div class="dci"><span class="qn">'+m.qty+'×</span>'+
+      h+='<div class="dci"><span class="qn">'+group(m.qty)+'×</span>'+
          '<span class="cn2">'+esc(m.name)+'</span>'+
          '<span class="bd"><span class="badge miss">'+missLabel(m)+'</span></span>'+
          '<span class="pp2"></span></div>';
@@ -2820,22 +2828,24 @@ function renderCheck(title, res){
     h+='</div>';
     // Their own checker is the live authority; this list is a dated
     // snapshot. Hand off rather than guess at how the two relate.
-    h+='<p class="dcnote" style="margin-top:-8px">These are absent from this list'+
-       (missWord(res)==='not on this list'?', ':' and read as '+missWord(res)+', ')+
-       'which does not mean they cannot be printed. LiberProxies may still have them at one of '+
-       'their other qualities. '+
+    h+='<p class="dcnote" style="margin-top:-8px">'+
+       (missWord(res)==='name not listed'
+         ? 'No printing is listed under these names. Where a line has no set code, the app cannot say '+
+           'whether the card is Upscaled or misspelt. LiberProxies may still print them. '
+         : 'These are absent from this list and read as '+missWord(res)+', which does not mean they cannot '+
+           'be printed. LiberProxies may still have them at one of their other qualities. ')+
        '<a href="https://liberproxies.com/qualitycheck" target="_blank" rel="noopener">'+
        'Check them against the live tiers →</a></p>';
   }
   if(res.hits.length){
-    h+='<h3 class="dch">On the '+listName(DATA.meta)+': '+res.hits.length+
-       (res.exact?(' · '+res.exact+' exact printing'+(res.exact>1?'s':'')):'')+'</h3><div class="dcl">';
+    h+='<h3 class="dch">On the '+listName(DATA.meta)+': '+group(res.hits.length)+
+       (res.exact?(' · '+group(res.exact)+' exact printing'+(res.exact>1?'s':'')):'')+'</h3><div class="dcl">';
     for(i=0;i<res.hits.length;i++){
       var r=res.hits[i], p=r.pick!=null?PRINTS[r.pick]:null;
-      h+='<div class="dci hit" data-ci="'+r.ci+'"><span class="qn">'+r.e.qty+'×</span>'+
+      h+='<div class="dci hit" data-ci="'+r.ci+'"><span class="qn">'+group(r.e.qty)+'×</span>'+
          '<span class="cn2">'+esc(dispName(CARDS[r.ci].n))+'</span>'+
          '<span class="bd">'+dcBadges(r, ctxLoc)+'</span>'+
-         '<span class="pp2">'+(p&&p.eur?('€'+esc(p.eur)):'—')+'</span></div>';
+         '<span class="pp2">'+(p&&p.eur?('€'+group(esc(p.eur))):'—')+'</span></div>';
     }
     h+='</div>';
   }
@@ -2847,39 +2857,39 @@ function renderCheck(title, res){
     if(res.hits[i].owned && committedElsewhere(res.hits[i].ci, ctxLoc)) elsewhere++;
     if(res.hits[i].short && CARDS[res.hits[i].ci].ow) smaller++;
   }
-  if(smaller) h+='<p class="dcnote" style="margin-top:-8px">'+smaller+' of these '+(smaller===1?'is':'are')+
+  if(smaller) h+='<p class="dcnote" style="margin-top:-8px">'+group(smaller)+' of these '+(smaller===1?'is':'are')+
     ' owned in a smaller number than the list asks for; the basket and the copy button count the difference.</p>';
   if(elsewhere){
     /* The action belongs with the sentence that explains it, not in the button
        row below: that row means "not owned", and quietly widening it would be
        worse than adding a control. */
-    h+='<p class="dcnote" style="margin-top:-8px">'+elsewhere+' of these '+
+    h+='<p class="dcnote" style="margin-top:-8px">'+group(elsewhere)+' of these '+
        (elsewhere===1?'is owned but sits':'are owned but sit')+' in another deck or pool. '+
        'Owned is not the same as available for this list.'+
        '<button class="btn" id="dcbagel" style="padding:3px 9px;font-size:10px;'+
-       'margin-left:6px">\u2192 Basket \u00b7 '+elsewhere+'</button></p>';
+       'margin-left:6px">\u2192 Basket \u00b7 '+group(elsewhere)+'</button></p>';
   }
 
   // The shopping list: available, and not already sitting in a box somewhere.
   var gap=res.hits.length-res.owned;
   h+='<div class="dcrow" style="margin-bottom:6px">'+
      '<button class="btn'+(gap?' on':'')+'" id="dcbagg"'+(gap?'':' disabled')+'>'+
-       '→ Basket: not owned · '+gap+'</button>'+
-     '<button class="btn" id="dcbaga">→ Basket: everything on the list · '+res.hits.length+'</button>'+
+       '→ Basket: not owned · '+group(gap)+'</button>'+
+     '<button class="btn" id="dcbaga">→ Basket: everything on the list · '+group(res.hits.length)+'</button>'+
      '</div>';
   h+='<div class="dcrow">'+
      '<button class="btn'+(gap?' on':'')+'" id="dcexpg"'+(gap?'':' disabled')+'>'+
-       'Copy what I don’t own · '+gap+'</button>'+
-     '<button class="btn" id="dcexp">All on the list · '+res.hits.length+'</button>'+
+       'Copy what I don’t own · '+group(gap)+'</button>'+
+     '<button class="btn" id="dcexp">All on the list · '+group(res.hits.length)+'</button>'+
      '<button class="btn" id="dcexpm"'+(res.misses.length?'':' disabled')+'>'+
-       'The misses · '+res.misses.length+'</button>'+
+       'The misses · '+group(res.misses.length)+'</button>'+
      '</div>';
   if(!gap && res.hits.length){
     /* A copy that sits in another deck is owned and still unavailable to this
        list, so "nothing to order" would contradict the summary above. */
     h+= elsewhere
       ? ('<p class="dcnote" style="margin-top:8px">You own a copy of every card here that is in '+
-         'the list, but '+elsewhere+' of them '+(elsewhere===1?'is':'are')+' committed to another '+
+         'the list, but '+group(elsewhere)+' of them '+(elsewhere===1?'is':'are')+' committed to another '+
          'deck. For this list '+(elsewhere===1?'it needs':'they need')+' a second copy.</p>')
       : ('<p class="dcnote" style="margin-top:8px">You already own every card here that is on '+
          'the '+listName(DATA.meta)+', so there is nothing to order from it.</p>');
@@ -2916,7 +2926,7 @@ function dcFillDecks(){
        own "N distinct cards" is a different number on purpose. */
     var cards=0;
     for(var k=0;k<d.c.length;k++) cards += (d.c[k][1]||1);
-    o.value=String(i); o.textContent=d.n+'  ('+cards+')';
+    o.value=String(i); o.textContent=d.n+'  ('+group(cards)+')';
     s.appendChild(o);
   });
   // With no collection loaded there is nothing to pick from and nothing to
@@ -3004,7 +3014,7 @@ document.getElementById('dcout').addEventListener('click',function(e){
   if(e.target.closest('#dcexpg')){
     showCopy('To order: available and not owned', orderText(DCRESULT.res,true)); return; }
   if(e.target.closest('#dcexp')){ showCopy('On the '+listName(DATA.meta), orderText(DCRESULT.res)); return; }
-  if(e.target.closest('#dcexpm')){ showCopy(missWord(DCRESULT.res)==='not on this list'?'Not on the '+listName(DATA.meta):missWord(DCRESULT.res), missText(DCRESULT.res)); return; }
+  if(e.target.closest('#dcexpm')){ showCopy(missWord(DCRESULT.res)==='name not listed'?'Name not listed':missWord(DCRESULT.res), missText(DCRESULT.res)); return; }
   var sw=e.target.closest('[data-sw]');
   if(sw){ var d=DECKS[parseInt(sw.getAttribute('data-sw'),10)];
     var en=deckEntries(d);
@@ -3022,7 +3032,7 @@ document.getElementById('dcsweep').addEventListener('click',function(){
       '<p class="dcerr">No decklists loaded. Use Collection \u21bb to load one.</p>';
     return;
   }
-  var h='<h3 class="dch" style="margin-top:18px">All decks: '+decks.length+'</h3>'+
+  var h='<h3 class="dch" style="margin-top:18px">All decks: '+group(decks.length)+'</h3>'+
         // No "owned" column: these lists come from the ledger, so every card on
         // them is owned by definition and the number would only repeat itself.
         '<table class="swt"><thead><tr><th>Deck</th><th>Cards</th><th>Available</th>'+
@@ -3034,12 +3044,12 @@ document.getElementById('dcsweep').addEventListener('click',function(){
     var pct=r.lines?Math.round(r.hits.length/r.lines*100):0;
     tc+=r.cards; ta+=r.hits.length; tm+=r.misses.length;
     h+='<tr><td data-sw="'+DECKS.indexOf(d)+'">'+esc(d.n.replace(/^Deck:\s*/,''))+'</td>'+
-       '<td>'+r.cards+'</td><td>'+r.hits.length+'</td><td>'+r.misses.length+'</td>'+
+       '<td>'+group(r.cards)+'</td><td>'+group(r.hits.length)+'</td><td>'+group(r.misses.length)+'</td>'+
        '<td>'+pct+'%</td></tr>';
   });
   h+='</tbody></table>'+
-     '<p class="dcnote" style="margin-top:12px">'+ta+' of '+(ta+tm)+' distinct cards across '+
-     decks.length+' decks are on the '+listName(DATA.meta)+'. The rest are not necessarily '+
+     '<p class="dcnote" style="margin-top:12px">'+group(ta)+' of '+group(ta+tm)+' distinct cards across '+
+     group(decks.length)+' decks are on the '+listName(DATA.meta)+'. The rest are not necessarily '+
      'unprintable. LiberProxies may have them at another quality. Click a deck name for its '+
      'card-by-card breakdown.</p>';
   document.getElementById('dcout').innerHTML=h;
@@ -3285,7 +3295,7 @@ function loadCartWish(){
 }
 function paintCount(){
   var n=cartCount('p');
-  document.getElementById('bcount').textContent=n?String(n):'';
+  document.getElementById('bcount').textContent=n?group(n):'';
 }
 
 /* ---------- filler pools ---------- */
@@ -3328,20 +3338,20 @@ var FILLERS=[['deck','In your decks, not proxied'],['wish','Wishlist'],
              ['own','Priciest you own'],['play','Most played, not owned']];
 
 /* ---------- basket rendering ---------- */
-function money(v){ return '€'+v.toFixed(2); }
+function money(v){ return '€'+group(v.toFixed(2)); }
 function basketLine(l,idx,per){
   var p=PRINTS[l.pi], c=CARDS[p.c], eur=parseFloat(p.eur);
   var cheap = l.m==='p' && !isNaN(eur) && per && eur<per;
   var risky = riskyPrint(l.pi);
   return '<div class="bi'+(cheap?' cheap':'')+(risky?' risky':'')+'" data-line="'+idx+'"'+
     (risky?' title="A digital-only printing: not a paper card, so there is nothing to proxy."':'')+'>'+
-    '<span class="bq"><button data-dec="'+idx+'">−</button><i>'+esc(l.q)+
+    '<span class="bq"><button data-dec="'+idx+'">−</button><i>'+group(esc(l.q))+
       '</i><button data-inc="'+idx+'">+</button></span>'+
     '<span class="bn">'+esc(dispName(c.n))+'</span>'+
     '<span class="bs">'+esc(p.s.toUpperCase())+' '+esc(p.cn)+(risky?' \u26a0':'')+'</span>'+
     '<span class="bp" title="Scryfall price for the real card">'+(isNaN(eur)?'—':money(eur))+'</span>'+
     '<button class="mini" data-move="'+idx+'" title="'+
-      (l.m==='p'?'Buy the real card instead':'Move back to the proxy order')+'">'+
+      (l.m==='p'?'Move to the buy list':'Move back to the proxy order')+'">'+
       (l.m==='p'?'→':'←')+'</button>'+
     '<button class="mini" data-del="'+idx+'" title="Remove">×</button>'+
   '</div>';
@@ -3400,7 +3410,7 @@ function runAt(d){
   /* The viewer's own clock, not Amsterdam's: the public build runs offline
      for whoever opens it. */
   try{
-    return d.toLocaleString(undefined,
+    return d.toLocaleString('en-GB',
       {weekday:'long', hour:'2-digit', minute:'2-digit'});
   }catch(e){ return d.toUTCString(); }
 }
@@ -3425,9 +3435,9 @@ function partialDeckLine(){
   if(!o || o.hit<8) return '';                 /* not enough of a deck to be a look */
   if(o.hit>=o.size) return '';                 /* already the whole thing */
   if(o.hit/o.size<0.05) return '';
-  return '<p class="dcnote" style="margin:0 0 10px">'+o.hit+' of these are in <b>'+
-    esc(shortLoc(o.n))+'</b>, which has '+o.size+' cards. Proxying part of a deck '+
-    'shows: the other '+(o.size-o.hit)+' stay as they are. '+
+  return '<p class="dcnote" style="margin:0 0 10px">'+group(o.hit)+' of these are in <b>'+
+    esc(shortLoc(o.n))+'</b>, which has '+group(o.size)+' cards. Proxying part of a deck '+
+    'shows: the other '+group(o.size-o.hit)+' stay as they are. '+
     '<button class="btn" id="bkwhole" data-deck="'+o.i+'" style="padding:3px 9px;'+
     'font-size:10px;margin-left:4px">Check the whole deck</button></p>';
 }
@@ -3449,8 +3459,8 @@ function renderBasket(){
     h+='<div class="nudge warn"><b>Over 1,199 cards</b>The vendor quotes these individually, '+
        'so the price below stops applying. Ask them directly.</div>';
   } else if(q){
-    h+='<div class="qline"><b>'+n+' card'+(n===1?'':'s')+' at '+money(q.rate)+' each'+
-       (decks.length?' ('+singles+' singles, '+(n-singles)+' in pre-made decks)':'')+'</b>'+
+    h+='<div class="qline"><b>'+group(n)+' card'+(n===1?'':'s')+' at '+money(q.rate)+' each'+
+       (decks.length?' ('+group(singles)+' singles, '+group(n-singles)+' in pre-made decks)':'')+'</b>'+
        '<span>'+money(q.cards)+'</span></div>';
     if(useDisc) h+='<div class="qline"><b>Discount, 10% capped at €25</b><span>−'+money(q.disc)+'</span></div>';
     h+='<div class="qline"><b>'+(n<=ENV_MAX?'Envelope':'Parcel')+', '+
@@ -3471,14 +3481,14 @@ function renderBasket(){
   /* ---- the two nudges ---- */
   if(adv && adv.up){
     h+='<div class="nudge up"><b>Add more, pay less</b>'+
-       'You’re at '+n+' cards. Order '+adv.up.to+' instead and pay '+money(adv.up.save)+
-       ' less: '+adv.up.extra+' more card'+(adv.up.extra===1?'':'s')+' for '+money(adv.up.total)+
+       'You’re at '+group(n)+' cards. Order '+group(adv.up.to)+' instead and pay '+money(adv.up.save)+
+       ' less: '+group(adv.up.extra)+' more card'+(adv.up.extra===1?'':'s')+' for '+money(adv.up.total)+
        '. The rate applies to the whole order, so the cards just below a break are the '+
-       'expensive ones.<button class="btn" id="bkfill">Find '+adv.up.extra+' more</button></div>';
+       'expensive ones.<button class="btn" id="bkfill">Find '+group(adv.up.extra)+' more</button></div>';
   }
   if(adv && adv.down){
     h+='<div class="nudge down"><b>Or drop to the envelope</b>'+
-       'Cutting '+adv.down.drop+' card'+(adv.down.drop===1?'':'s')+' to reach '+ENV_MAX+' saves '+
+       'Cutting '+group(adv.down.drop)+' card'+(adv.down.drop===1?'':'s')+' to reach '+ENV_MAX+' saves '+
        money(adv.down.save)+'. Going past '+ENV_MAX+' swaps a €9.90 envelope for a €16.90 parcel, '+
        'which no card-rate break comes close to.</div>';
   }
@@ -3489,14 +3499,14 @@ function renderBasket(){
   /* ---- the lines ---- */
   var per=q&&!q.custom?q.per:0, cheapN=0;
   h+='<div class="bsplit">';
-  h+='<div class="bcol"><h3 class="dch">Proxy order: '+singles+'</h3><div class="dcl">';
+  h+='<div class="bcol"><h3 class="dch">Proxy order: '+group(singles)+'</h3><div class="dcl">';
   for(i=0;i<prox.length;i++){
     var L=CART[prox[i]], e=parseFloat(PRINTS[L.pi].eur);
     if(!isNaN(e)&&per&&e<per) cheapN++;
     h+=basketLine(L,prox[i],per);
   }
   h+='</div></div>';
-  h+='<div class="bcol"><h3 class="dch">Buy the real card: '+cartCount('b')+'</h3>';
+  h+='<div class="bcol"><h3 class="dch">Buy list: '+group(cartCount('b'))+'</h3>';
   if(buy.length){
     h+='<div class="dcl">';
     for(i=0;i<buy.length;i++) h+=basketLine(CART[buy[i]],buy[i],0);
@@ -3507,9 +3517,9 @@ function renderBasket(){
   }
   h+='</div></div>';
   if(decks.length){
-    h+='<h3 class="dch" style="margin-top:14px">Pre-made decks: '+(n-singles)+'</h3><div class="dcl">';
+    h+='<h3 class="dch" style="margin-top:14px">Pre-made decks: '+group(n-singles)+'</h3><div class="dcl">';
     decks.forEach(function(d,j){
-      h+='<div class="bi"><span class="bn">'+esc(d.n)+'</span><span class="bs">'+d.c+' cards</span>'+
+      h+='<div class="bi"><span class="bn">'+esc(d.n)+'</span><span class="bs">'+group(d.c)+' cards</span>'+
          '<button class="mini" data-pdel="'+j+'" title="Remove">×</button></div>';
     });
     h+='</div><p class="dcnote" style="margin-top:6px">They count toward the tier like any card. Add them from '+
@@ -3517,7 +3527,7 @@ function renderBasket(){
   }
 
   if(cheapN){
-    h+='<div class="nudge warn" style="margin-top:14px"><b>'+cheapN+
+    h+='<div class="nudge warn" style="margin-top:14px"><b>'+group(cheapN)+
        ' line'+(cheapN===1?'':'s')+' cheaper to buy</b>'+
        'Marked in red: the real card costs less than '+money(per)+', what each proxy works out to '+
        'at this order size. Worth a look, though a Scryfall price is a snapshot, and a real card '+
@@ -3526,16 +3536,16 @@ function renderBasket(){
   }
   if(BULKMSG){
     h+='<div class="nudge '+(BULKMSG.moved?'up':'down')+'" style="margin-top:14px">'+
-       '<b>'+(BULKMSG.moved?('Moved '+BULKMSG.moved+' line'+(BULKMSG.moved===1?'':'s')):'Nothing moved')+'</b>'+
+       '<b>'+(BULKMSG.moved?('Moved '+group(BULKMSG.moved)+' line'+(BULKMSG.moved===1?'':'s')):'Nothing moved')+'</b>'+
        esc(BULKMSG.text)+
        (BULKMSG.undo?'<button class="btn" id="bkundo">Undo</button>':'')+'</div>';
   }
 
   h+='<div class="dcrow" style="margin-top:14px">'+
      '<button class="btn" id="bkfill2">Browse fillers</button>'+
-     '<button class="btn on" id="bkexp">Copy the proxy order · '+singles+'</button>'+
+     '<button class="btn on" id="bkexp">Copy the proxy order · '+group(singles)+'</button>'+
      '<button class="btn" id="bkexpb"'+(buy.length?'':' disabled')+'>Copy the buy list · '+
-       cartCount('b')+'</button>'+
+       group(cartCount('b'))+'</button>'+
      '<button class="btn" id="bkclear">Empty the basket</button>'+
      '</div>'+
      '<div class="dcrow">'+
@@ -3563,7 +3573,7 @@ function renderFillers(need){
     }
     h+='</div>';
     h+='<div class="dcrow"><button class="btn on" id="bkfilln" data-n="'+
-       Math.min(need,pool.length)+'">Add the top '+Math.min(need,pool.length)+'</button></div>';
+       Math.min(need,pool.length)+'">Add the top '+group(Math.min(need,pool.length))+'</button></div>';
   }
   document.getElementById('bkfillout').innerHTML=h;
   document.getElementById('bkfillbox').style.display='block';
@@ -3620,13 +3630,13 @@ function bulkBuyCheap(){
   var n1=PRE.order(), q1=quote(n1,useDisc), t1=(q1&&!q1.custom)?q1.total:0;
   var txt;
   if(!moved){
-    txt='None of the '+flagged+' flagged line'+(flagged===1?'':'s')+' is worth moving at this size. '+
+    txt='None of the '+group(flagged)+' flagged line'+(flagged===1?'':'s')+' is worth moving at this size. '+
         'Taking a card out drops the order toward a worse rate, and the cards left behind then cost '+
         'more than the one you removed was saving you.';
     if(hitFloor) txt+=' The 9-card minimum also blocks further moves.';
   } else {
-    txt=flagged+' line'+(flagged===1?'':'s')+' flagged, '+moved+' worth moving. '+
-        'The proxy order goes '+n0+' → '+n1+' cards, '+money(t0)+' → '+money(t1)+
+    txt=group(flagged)+' line'+(flagged===1?'':'s')+' flagged, '+group(moved)+' worth moving. '+
+        'The proxy order goes '+group(n0)+' → '+group(n1)+' cards, '+money(t0)+' → '+money(t1)+
         ', and you’d spend about '+money(spent)+' on the real cards instead: '+
         money(t0-t1-spent)+' better off, before postage on those. '+
         (q1&&!q1.custom?('Per card all-in is now '+money(q1.per)+'.'):'');
@@ -3710,7 +3720,7 @@ function podPanels(){
     document.getElementById('pxname').value=podSavedName();
     var decks=PRE.list();
     document.getElementById('pxdecks').textContent=decks.length?
-      'From your basket: '+decks.map(function(d){ return d.n+' ('+d.c+')'; }).join(', ')+'. Add or remove them there.':
+      'From your basket: '+decks.map(function(d){ return d.n+' ('+group(d.c)+')'; }).join(', ')+'. Add or remove them there.':
       'None in your basket. Add them there, under the paste box.';
     for(var i=0;i<POD_XTRA.length;i++) document.getElementById(POD_XTRA[i][2]).value='0';
     pxRefresh();
@@ -3819,7 +3829,7 @@ function podPanels(){
       p.cards=cards; p.deckCards=deckCards; p.total=cards+deckCards;
       p.unmatched=p.items.filter(function(r){ return r.flag; });
       if(p.declared!==null && p.declared!==p.total)
-        p.flags.push('declares '+p.declared+' cards, '+p.total+' arrived'+
+        p.flags.push('declares '+group(p.declared)+' cards, '+group(p.total)+' arrived'+
           (p.declared>p.total?': part of the list may have been cut off':''));
       if(p.declared===null) p.flags.push('no card count line, so a cut-off list cannot be caught');
     });
@@ -3974,12 +3984,12 @@ function podPanels(){
        'shipping upgrade over everybody.</p><p><a target="_blank" rel="noopener" '+
        'href="https://en.wikipedia.org/wiki/Shapley_value">Shapley value on Wikipedia</a></p></div>';
     h+='<div class="poxtra"><label class="wide">Organiser<select class="f" id="poorg">'+opts(POD.org)+'</select></label>';
-    if(pad) h+='<label class="wide">Full sheet: +'+pad+' card'+(pad===1?'':'s')+' for<select class="f" id="popad">'+
+    if(pad) h+='<label class="wide">Full sheet: +'+group(pad)+' card'+(pad===1?'':'s')+' for<select class="f" id="popad">'+
        opts(POD.padTo,'nobody')+'</select></label>';
     h+='</div>';
     if(pad){
       var a=podCost(N0), b=podCost(N0+pad);
-      if(a!==null && b!==null) h+='<p class="dcnote">'+N0+' cards is not a full sheet. '+(N0+pad)+' costs '+
+      if(a!==null && b!==null) h+='<p class="dcnote">'+group(N0)+' cards is not a full sheet. '+group(N0+pad)+' costs '+
         (b<=a?money(a-b)+' less':money(b-a)+' more')+' and lets the organiser use any rewards on the account. '+
         'Whoever takes the extra cards picks them and keeps them.</p>';
     }
@@ -4002,7 +4012,7 @@ function podPanels(){
        (S.reconciled?' (the vendor’s figure; the model said '+money(S.model)+', '+
          (S.actual<=S.model?money(S.model-S.actual)+' less':money(S.actual-S.model)+' more')+
          (S.rule==='shapley'?', so every share is scaled by '+(S.actual/S.model).toFixed(4):'')+')':
-         ' at panel prices for '+S.N+' cards')+'.'+
+         ' at panel prices for '+group(S.N)+' cards')+'.'+
        (S.residue?' The '+money(Math.abs(S.residue))+' left by rounding went to '+esc(L[S.org].name)+
          ', who is carrying the payment.':'')+'</p>';
     if(S.rule==='shapley' && S.over.length) h+='<p class="poflag">Shapley charges '+
@@ -4012,14 +4022,14 @@ function podPanels(){
     for(i=0;i<L.length;i++){
       var x=S.xtra[i], below=S.w[i]>0 && S.w[i]<MIN_ORDER, saved=cents(S.alone[i]-S.modelShare[i]);
       h+='<div class="pocard"><h4>'+esc(L[i].name)+' owes '+money(S.owes[i])+'</h4>'+
-         '<p>'+S.w[i]+' card'+(S.w[i]===1?'':'s')+(POD.padTo===i&&S.pad?' (including '+S.pad+' to fill the sheet)':'')+
+         '<p>'+group(S.w[i])+' card'+(S.w[i]===1?'':'s')+(POD.padTo===i&&S.pad?' (including '+group(S.pad)+' to fill the sheet)':'')+
          ': '+money(S.rounded[i])+'. Alone: '+money(S.alone[i])+
-         (below?', the nine-card minimum, since '+S.w[i]+' cannot be ordered alone':'')+'.</p>';
+         (below?', the nine-card minimum, since '+group(S.w[i])+' cannot be ordered alone':'')+'.</p>';
       if(saved>=0.005) h+='<p>Saves '+money(saved)+' against ordering alone.</p>';
       else if(saved<=-0.005) h+='<p class="poflag">Pays '+money(-saved)+' more than ordering alone would have.</p>';
       if(x.cost) h+='<p>Extras: '+money(x.cost)+' ('+esc(x.parts.join(', '))+').</p>';
       h+='</div>';
-      txt.push(L[i].name+': '+money(S.owes[i]));
+      txt.push(L[i].name+': €'+S.owes[i].toFixed(2));
     }
     POD.owedText=txt.join('\n')+'\n('+(S.rule==='shapley'?'Shapley split':'per-card split')+', Proxfall v'+APP_VERSION+')';
     h+='<div class="dcrow"><button class="btn on" id="poowed">Copy who owes what</button></div>';
@@ -4032,22 +4042,22 @@ function podPanels(){
     if(!q) return '';
     if(q.custom) return '<div class="nudge warn"><b>Over 1,199 cards</b>The vendor quotes these '+
       'individually, so no price is shown and nothing can be split.</div>';
-    h+='<div class="qline"><b>'+n+' card'+(n===1?'':'s')+' at '+money(q.rate)+' each</b>'+
+    h+='<div class="qline"><b>'+group(n)+' card'+(n===1?'':'s')+' at '+money(q.rate)+' each</b>'+
        '<span>'+money(q.cards)+'</span></div>';
     h+='<div class="qline"><b>'+(n<=ENV_MAX?'Envelope, up to '+ENV_MAX+' cards':'Parcel, from '+(ENV_MAX+1)+' cards')+
        '</b><span>'+money(q.ship)+'</span></div>';
     h+='<div class="qline tot"><b>Total at panel prices</b><span>'+money(q.total)+'</span></div>';
     h+='<p class="dcnote" style="margin-top:6px">'+money(q.per)+' per card all-in. '+
        (n<=ENV_MAX?(ENV_MAX+1-n)+' more card'+(ENV_MAX+1-n===1?'':'s')+' and it ships as a parcel.':
-                   (n-ENV_MAX)+' card'+(n-ENV_MAX===1?'':'s')+' over the envelope.')+
+                   group(n-ENV_MAX)+' card'+(n-ENV_MAX===1?'':'s')+' over the envelope.')+
        ' No discount code, rewards or loyalty rate: those live on the organiser’s account, so read '+
        'the vendor’s panel for the figure you will pay.</p>';
     if(q.below) h+='<div class="nudge warn"><b>Under the minimum</b>Orders start at 9 cards.</div>';
-    if(adv && adv.up) h+='<div class="nudge up"><b>Add more, pay less</b>The pod is at '+n+
-       ' cards. '+adv.up.to+' would cost '+money(adv.up.save)+' less, '+adv.up.extra+
+    if(adv && adv.up) h+='<div class="nudge up"><b>Add more, pay less</b>The pod is at '+group(n)+
+       ' cards. '+group(adv.up.to)+' would cost '+money(adv.up.save)+' less, '+group(adv.up.extra)+
        ' more card'+(adv.up.extra===1?'':'s')+' for '+money(adv.up.total)+'.</div>';
     if(adv && adv.down) h+='<div class="nudge down"><b>Or drop to the envelope</b>Cutting '+
-       adv.down.drop+' card'+(adv.down.drop===1?'':'s')+' to reach '+ENV_MAX+' saves '+
+       group(adv.down.drop)+' card'+(adv.down.drop===1?'':'s')+' to reach '+ENV_MAX+' saves '+
        money(adv.down.save)+'.</div>';
     return h+printRunLine(adv);
   }
@@ -4059,26 +4069,26 @@ function podPanels(){
       out.innerHTML=POD?'<p class="dcerr">Nothing recognised in that.</p>':''; return; }
     var mg=POD.merged, h='', i;
     h+='<h3 class="dch" style="margin-top:16px">The order: '+POD.lists.length+' contributor'+
-       (POD.lists.length===1?'':'s')+', '+mg.total+' cards</h3>';
+       (POD.lists.length===1?'':'s')+', '+group(mg.total)+' cards</h3>';
     h+=podQuoteHtml(mg.total);
     var xq={}, scalpel=false;
     POD.lists.forEach(function(p){ p.extras.forEach(function(x){
       xq[x.label]=(xq[x.label]||0)+x.q; if(x.k==='scalpel') scalpel=true; }); });
     var xl=Object.keys(xq);
     if(xl.length) h+='<p class="dcnote">Not in that total: '+
-      xl.map(function(k){ return esc(k)+' × '+xq[k]; }).join(', ')+'.'+
+      xl.map(function(k){ return esc(k)+' × '+group(xq[k]); }).join(', ')+'.'+
       (scalpel && mg.total<=ENV_MAX && mg.total<1200?' A scalpel also forces a parcel, so their '+
         'shipping will read '+money(SHIP_PARCEL)+', '+money(SHIP_PARCEL-SHIP_ENV)+' more.':'')+'</p>';
-    h+='<div class="dcrow"><button class="btn on" id="pomerged">Copy the merged list · '+mg.cards+'</button></div>';
+    h+='<div class="dcrow"><button class="btn on" id="pomerged">Copy the merged list · '+group(mg.cards)+'</button></div>';
     var big=mg.lines.filter(function(l){ return l.q>MOX_MAX; });
     if(big.length) h+='<div class="nudge warn"><b>Too many copies for one Moxfield deck</b>Moxfield allows '+
-      MOX_MAX+' copies of a card per deck: '+big.map(function(l){ return esc(l.text)+' × '+l.q; }).join(', ')+
+      MOX_MAX+' copies of a card per deck: '+big.map(function(l){ return esc(l.text)+' × '+group(l.q); }).join(', ')+
       '. Put the rest in a second Moxfield deck; the vendor’s Deck &amp; Assets takes several deck links and adds them up.</div>';
     if(mg.deckCards){
       h+='<p class="dcnote">Add these from their Collections page as well; they are not in the merged list:</p>';
       POD.lists.forEach(function(p){
         p.decks.forEach(function(d){
-          h+='<p class="dcnote" style="margin:-8px 0 12px">'+esc(d.n)+' · '+d.c+' cards, for '+esc(p.name)+'</p>';
+          h+='<p class="dcnote" style="margin:-8px 0 12px">'+esc(d.n)+' · '+group(d.c)+' cards, for '+esc(p.name)+'</p>';
         });
       });
     }
@@ -4087,14 +4097,14 @@ function podPanels(){
     for(i=0;i<POD.lists.length;i++){
       var p=POD.lists[i];
       h+='<div class="pocard"><h4>'+esc(p.name)+'</h4>'+
-         '<p>'+p.total+' card'+(p.total===1?'':'s')+
-         (p.declared!==null?' · declared '+p.declared:'')+
-         (p.deckCards?' · '+p.cards+' singles and '+p.deckCards+' in pre-made decks':'')+'</p>';
-      if(p.decks.length) h+='<p>Pre-made: '+p.decks.map(function(d){ return esc(d.n)+' ('+d.c+')'; }).join(', ')+'</p>';
-      if(p.extras.length) h+='<p>Extras: '+p.extras.map(function(x){ return esc(x.label)+' × '+x.q; }).join(', ')+'</p>';
+         '<p>'+group(p.total)+' card'+(p.total===1?'':'s')+
+         (p.declared!==null?' · declared '+group(p.declared):'')+
+         (p.deckCards?' · '+group(p.cards)+' singles and '+group(p.deckCards)+' in pre-made decks':'')+'</p>';
+      if(p.decks.length) h+='<p>Pre-made: '+p.decks.map(function(d){ return esc(d.n)+' ('+group(d.c)+')'; }).join(', ')+'</p>';
+      if(p.extras.length) h+='<p>Extras: '+p.extras.map(function(x){ return esc(x.label)+' × '+group(x.q); }).join(', ')+'</p>';
       p.flags.forEach(function(f){ h+='<p class="poflag">'+esc(f)+'</p>'; });
       p.unmatched.forEach(function(r){
-        h+='<p class="poflag">'+r.q+' '+esc(r.text)+': '+esc(r.flag)+', kept in the order</p>'; });
+        h+='<p class="poflag">'+group(r.q)+' '+esc(r.text)+': '+esc(r.flag)+', kept in the order</p>'; });
       p.bad.forEach(function(b){ h+='<p class="poflag">Unreadable, left out: '+esc(b)+'</p>'; });
       h+='<button class="btn" data-pick="'+i+'">Picking list</button></div>';
     }
@@ -4131,7 +4141,8 @@ function podPanels(){
   });
   document.getElementById('poctl').addEventListener('change',function(e){
     if(e.target.id==='poorg') POD.org=+e.target.value;
-    if(e.target.id==='popad') POD.padTo=+e.target.value;
+    else if(e.target.id==='popad') POD.padTo=+e.target.value;
+    else return;                  /* a redraw on leaving a figure field would eat the click that left it */
     renderSplit();
   });
   document.getElementById('poctl').addEventListener('input',function(e){
@@ -4191,14 +4202,14 @@ function wishEconomics(count){
      (count<=ENV_MAX?' with envelope postage':' with parcel postage')+'.';
   var a=advice(count,useDisc);
   if(a && a.up){
-    h+=' <b>'+a.up.extra+' more and '+a.up.to+' cards would cost '+
+    h+=' <b>'+group(a.up.extra)+' more and '+group(a.up.to)+' cards would cost '+
        money(a.up.save)+' less</b>, '+money(a.up.total)+' in all.';
   }
   /* The basket is the real order, so if it already holds cards the number that
      matters is the two together, not this list alone. */
   var inCartN=PRE.order();
-  if(inCartN) h+=' Your basket holds '+inCartN+' more; together that is '+
-                 (count+inCartN)+'.';
+  if(inCartN) h+=' Your basket holds '+group(inCartN)+' more; together that is '+
+                 group(count+inCartN)+'.';
   h+='</p>';
   return h;
 }
@@ -4211,7 +4222,7 @@ function renderWish(){
       'Starred cards also become one of the basket’s filler pools.</p></div>';
     return;
   }
-  h+='<p class="dcnote">'+ids.length+' card'+(ids.length===1?'':'s')+' starred. '+
+  h+='<p class="dcnote">'+group(ids.length)+' card'+(ids.length===1?'':'s')+' starred. '+
      '→ moves one to the basket and clears its star; + copies it and keeps the star.</p>';
   h+=wishEconomics(ids.length);
   h+='<div class="dcl">';
@@ -4224,7 +4235,7 @@ function renderWish(){
       for(var j=0;j<ps.length;j++){
         var pp=PRINTS[ps[j]];
         sel+='<option value="'+ps[j]+'"'+(ps[j]===pick?' selected':'')+'>'+
-             esc(pp.s.toUpperCase())+' '+esc(pp.cn)+(pp.eur?(' · €'+esc(pp.eur)):'')+'</option>';
+             esc(pp.s.toUpperCase())+' '+esc(pp.cn)+(pp.eur?(' · €'+group(esc(pp.eur))):'')+'</option>';
       }
       sel+='</select>';
     } else if(p){
@@ -4241,7 +4252,7 @@ function renderWish(){
   }
   h+='</div>';
   h+='<div class="dcrow" style="margin-top:14px">'+
-     '<button class="btn on" id="wsmoveall">Move all to the basket · '+ids.length+'</button>'+
+     '<button class="btn on" id="wsmoveall">Move all to the basket · '+group(ids.length)+'</button>'+
      '<button class="btn" id="wscopyall">Copy all to the basket</button>'+
      '<button class="btn" id="wsexp">Copy as text</button>'+
      '<button class="btn" id="wsclear">Clear the wishlist</button>'+
@@ -4250,14 +4261,14 @@ function renderWish(){
 }
 function paintWish(){
   var n=wishIds().length;
-  document.getElementById('wcount').textContent=n?String(n):'';
+  document.getElementById('wcount').textContent=n?group(n):'';
 }
 function aboutOpen(){
   var m=DATA&&DATA.meta||{};
   document.getElementById('abver').innerHTML=
     '<span class="ver">Proxfall v'+esc(APP_VERSION)+'</span> &middot; '+
-    esc((m.deduped_prints||0).toLocaleString())+' printings across '+
-    esc((m.cards||0).toLocaleString())+' cards &middot; Scryfall snapshot '+
+    esc(group(m.deduped_prints||0))+' printings across '+
+    esc(group(m.cards||0))+' cards &middot; Scryfall snapshot '+
     esc(m.scryfall_bulk_updated||'');
   document.getElementById('abmodal').classList.add('open');
 }
@@ -4363,7 +4374,7 @@ document.getElementById('bkout').addEventListener('click',function(e){
     BULKMSG=null; saveCart(); renderBasket(); return;
   }
   if(e.target.closest('#bkexp')){ showCopy('Proxy order', cartText('p')); return; }
-  if(e.target.closest('#bkexpb')){ showCopy('Buy these for real', cartText('b')); return; }
+  if(e.target.closest('#bkexpb')){ showCopy('Your buy list', cartText('b')); return; }
   if(e.target.closest('#bkclear')){ CART=[]; BULKMSG=null; saveCart(); PRE.clear(); renderBasket(); render(false); return; }
   if(e.target.closest('#bkpod')){ PODUI.pxOpen(); return; }
   if((t=e.target.closest('[data-pdel]'))){ PRE.remove(+t.getAttribute('data-pdel')); renderBasket(); return; }
@@ -4399,7 +4410,7 @@ document.getElementById('bkpasterun').addEventListener('click',function(){
     addCart(res.hits[i].pick,res.hits[i].e.qty,'p'); added++;
   }
   document.getElementById('bkpastestat').textContent=
-    added+' added; '+res.misses.length+' not on the '+listName(DATA.meta)+'.';
+    group(added)+' added; '+group(res.misses.length)+' not listed.';
   document.getElementById('bkpaste').value='';
   renderBasket(); render(false);
 });
@@ -4554,7 +4565,7 @@ function applyLedger(rows, map){
 function paintLoaded(hits){
   DATA.meta.owned_cards=hits; delete DATA.meta.ledger_date;   /* the sample's date is not this file's */
   paintEdition(DATA.meta);
-  document.getElementById('ledgernote').textContent='Your collection. '+hits.toLocaleString()+' cards matched.';
+  document.getElementById('ledgernote').textContent='Your collection. '+group(hits)+' cards matched.';
 }
 var LASTROWS=null, LASTMAP=null, LASTTEXT='';
 function loadLedgerText(text, remember, map){
@@ -4574,7 +4585,7 @@ function loadLedgerText(text, remember, map){
     throw e;
   }
   renderMapping(rows, LASTMAP);
-  document.getElementById('refstat').textContent=hits.toLocaleString()+' cards matched from your collection.';
+  document.getElementById('refstat').textContent=group(hits)+' cards matched from your collection.';
   paintLoaded(hits);
   if(remember && !lsSet(LS_KEY.ledger, JSON.stringify({t:text, m:LASTMAP}))) document.getElementById('refstat').textContent='Loaded. It is too large to remember on this device, so load the file again next time.';
   apply();
@@ -4627,7 +4638,7 @@ document.getElementById('mapgrid').addEventListener('change',function(e){
   try{
     var hits=applyLedger(LASTROWS, LASTMAP);
     document.getElementById('refstat').textContent=
-      hits.toLocaleString()+' cards matched from your collection.';
+      group(hits)+' cards matched from your collection.';
     paintLoaded(hits);
     renderMapping(LASTROWS, LASTMAP);
     document.getElementById('mapgrid').style.display='block';
