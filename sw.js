@@ -1,4 +1,4 @@
-/* Proxfall service worker -- v2.0.0-rc.4
+/* Proxfall service worker -- v2.0.0-rc.3
  *
  * The app is one large HTML file, so "offline" mostly means: keep that file.
  * Two caches with different rules, because they age differently.
@@ -10,7 +10,7 @@
  *   images   Scryfall card art. Cache-first and capped, since it is immutable
  *            per printing and there are tens of thousands of them.
  */
-var VERSION = '2.0.0-rc.4';
+var VERSION = '2.0.0-rc.3';
 var SHELL = 'proxfall-shell-v' + VERSION;
 var IMAGES = 'proxfall-img-v1';
 var IMAGE_CAP = 400;
